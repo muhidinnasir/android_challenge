@@ -4,7 +4,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -22,9 +25,13 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // targetSdk 35 forces edge-to-edge; this also picks status bar icon colors that
+        // stay readable in light and dark themes.
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        applyWindowInsets();
 
         viewModel = new ViewModelProvider(this, new MainViewModelFactory())
                 .get(MainViewModel.class);
@@ -40,6 +47,24 @@ public class MainActivity extends AppCompatActivity {
         });
 
         viewModel.getUiState().observe(this, this::renderState);
+    }
+
+    // Keeps content clear of the status bar, navigation bar, cutouts and keyboard,
+    // on top of the layout's own padding.
+    private void applyWindowInsets() {
+        View root = binding.getRoot();
+        int start = root.getPaddingStart();
+        int top = root.getPaddingTop();
+        int end = root.getPaddingEnd();
+        int bottom = root.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout()
+                    | WindowInsetsCompat.Type.ime());
+            v.setPaddingRelative(start + insets.left, top + insets.top,
+                    end + insets.right, bottom + insets.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
     }
 
     private void submitGreeting() {
