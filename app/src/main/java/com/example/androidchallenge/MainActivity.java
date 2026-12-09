@@ -5,6 +5,8 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.androidchallenge.databinding.ActivityMainBinding;
@@ -41,8 +43,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void submitGreeting() {
+        hideKeyboard();
         CharSequence text = binding.nameEditText.getText();
         viewModel.fetchGreeting(text != null ? text.toString() : "");
+    }
+
+    // Otherwise the keyboard stays open and covers the result card.
+    private void hideKeyboard() {
+        binding.nameEditText.clearFocus();
+        WindowCompat.getInsetsController(getWindow(), binding.getRoot())
+                .hide(WindowInsetsCompat.Type.ime());
     }
 
     private void renderState(GreetingUiState state) {
