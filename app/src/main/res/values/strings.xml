@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Android Challenge</string>
+    <string name="name_hint">Your name (optional)</string>
+    <string name="say_hello">Say Hello</string>
+    <string name="retry">Retry</string>
+    <string name="idle_prompt">Enter a name and tap Say Hello to greet the server.</string>
 </resources>
