@@ -9,6 +9,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 
@@ -22,6 +23,17 @@ public class GrpcGreeterRepository implements GreeterRepository {
     private final ManagedChannel channel;
     private final GreeterGrpc.GreeterBlockingStub stub;
     private final ExecutorService executor;
+
+    /**
+     * Creates a repository talking to the Greeter server at host:port. Plaintext, because the
+     * provided server does not use TLS.
+     */
+    public static GrpcGreeterRepository create(String host, int port) {
+        ManagedChannel channel = ManagedChannelBuilder.forAddress(host, port)
+                .usePlaintext()
+                .build();
+        return new GrpcGreeterRepository(channel);
+    }
 
     public GrpcGreeterRepository(ManagedChannel channel) {
         this(channel, Executors.newSingleThreadExecutor());

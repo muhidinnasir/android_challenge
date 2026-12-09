@@ -13,6 +13,10 @@ android {
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+
+        // Greeter server address. 10.0.2.2 is the host machine as seen from the emulator.
+        buildConfigField "String", "GREETER_HOST", "\"10.0.2.2\""
+        buildConfigField "int", "GREETER_PORT", "50051"
     }
 
     buildFeatures {
