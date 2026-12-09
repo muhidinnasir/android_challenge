@@ -5,10 +5,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.example.androidchallenge.data.GreeterError;
 import com.example.androidchallenge.data.GreeterRepository;
-
-import io.grpc.Status;
-import io.grpc.StatusRuntimeException;
 
 /**
  * ViewModel managing greeting requests and UI state.
@@ -43,27 +41,14 @@ public class MainViewModel extends ViewModel {
             }
 
             @Override
-            public void onError(Throwable error) {
-                uiState.postValue(GreetingUiState.error(mapErrorMessage(error)));
+            public void onError(GreeterError error) {
+                uiState.postValue(GreetingUiState.error(error));
             }
         });
     }
 
     public void retry() {
         fetchGreeting(lastRequestedName);
-    }
-
-    private String mapErrorMessage(Throwable error) {
-        if (error instanceof StatusRuntimeException sre) {
-            Status.Code code = sre.getStatus().getCode();
-            return switch (code) {
-                case UNAVAILABLE -> "Unable to reach the server. Please make sure it is running and try again.";
-                case DEADLINE_EXCEEDED -> "The request timed out. Please try again.";
-                case INVALID_ARGUMENT -> "Invalid name provided.";
-                default -> "Server error (" + code.name() + "). Please try again.";
-            };
-        }
-        return "An unexpected error occurred. Please try again.";
     }
 
     @Override

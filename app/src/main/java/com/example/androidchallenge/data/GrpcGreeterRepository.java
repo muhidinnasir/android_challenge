@@ -9,6 +9,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import io.grpc.ManagedChannel;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 
 /**
  * gRPC-backed implementation of {@link GreeterRepository}.
@@ -35,18 +37,32 @@ public class GrpcGreeterRepository implements GreeterRepository {
     public void sayHello(String name, Callback callback) {
         String sanitizedName = name == null ? "" : name.trim();
         executor.execute(() -> {
+            HelloReply reply;
             try {
                 HelloRequest request = HelloRequest.newBuilder()
                         .setName(sanitizedName)
                         .build();
-                HelloReply reply = stub
+                reply = stub
                         .withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS)
                         .sayHello(request);
-                callback.onSuccess(reply.getMessage());
-            } catch (Throwable t) {
-                callback.onError(t);
+            } catch (StatusRuntimeException e) {
+                callback.onError(toGreeterError(e.getStatus().getCode()));
+                return;
+            } catch (RuntimeException e) {
+                callback.onError(GreeterError.UNKNOWN);
+                return;
             }
+            // Outside the try, so a failure in the callback is not reported as a call failure.
+            callback.onSuccess(reply.getMessage());
         });
+    }
+
+    static GreeterError toGreeterError(Status.Code code) {
+        return switch (code) {
+            case UNAVAILABLE -> GreeterError.UNREACHABLE;
+            case DEADLINE_EXCEEDED -> GreeterError.TIMEOUT;
+            default -> GreeterError.SERVER;
+        };
     }
 
     @Override

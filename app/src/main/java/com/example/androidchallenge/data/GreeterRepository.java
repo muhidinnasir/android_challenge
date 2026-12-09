@@ -8,7 +8,7 @@ public interface GreeterRepository {
     interface Callback {
         void onSuccess(String message);
 
-        void onError(Throwable error);
+        void onError(GreeterError error);
     }
 
     /**

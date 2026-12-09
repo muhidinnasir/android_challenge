@@ -3,6 +3,8 @@ package com.example.androidchallenge.ui;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.androidchallenge.data.GreeterError;
+
 /**
  * Immutable UI state for the greeting screen.
  */
@@ -19,12 +21,12 @@ public final class GreetingUiState {
     @Nullable
     private final String greeting;
     @Nullable
-    private final String errorMessage;
+    private final GreeterError error;
 
-    private GreetingUiState(@NonNull Status status, @Nullable String greeting, @Nullable String errorMessage) {
+    private GreetingUiState(@NonNull Status status, @Nullable String greeting, @Nullable GreeterError error) {
         this.status = status;
         this.greeting = greeting;
-        this.errorMessage = errorMessage;
+        this.error = error;
     }
 
     public static GreetingUiState idle() {
@@ -39,8 +41,8 @@ public final class GreetingUiState {
         return new GreetingUiState(Status.SUCCESS, greeting, null);
     }
 
-    public static GreetingUiState error(@NonNull String errorMessage) {
-        return new GreetingUiState(Status.ERROR, null, errorMessage);
+    public static GreetingUiState error(@NonNull GreeterError error) {
+        return new GreetingUiState(Status.ERROR, null, error);
     }
 
     @NonNull
@@ -54,7 +56,7 @@ public final class GreetingUiState {
     }
 
     @Nullable
-    public String getErrorMessage() {
-        return errorMessage;
+    public GreeterError getError() {
+        return error;
     }
 }

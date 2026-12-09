@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -12,6 +13,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.androidchallenge.data.GreeterError;
 import com.example.androidchallenge.databinding.ActivityMainBinding;
 import com.example.androidchallenge.ui.GreetingUiState;
 import com.example.androidchallenge.ui.MainViewModel;
@@ -102,11 +104,22 @@ public class MainActivity extends AppCompatActivity {
                 binding.retryButton.setVisibility(View.GONE);
             }
             case ERROR -> {
-                binding.resultTextView.setText(state.getErrorMessage());
+                binding.resultTextView.setText(messageFor(state.getError()));
                 binding.resultTextView.setTextColor(
                         MaterialColors.getColor(binding.resultTextView, androidx.appcompat.R.attr.colorError));
                 binding.retryButton.setVisibility(View.VISIBLE);
             }
         }
+    }
+
+    // Resolved at render time, so the message follows the current locale.
+    @StringRes
+    private static int messageFor(GreeterError error) {
+        return switch (error) {
+            case UNREACHABLE -> R.string.error_unreachable;
+            case TIMEOUT -> R.string.error_timeout;
+            case SERVER -> R.string.error_server;
+            case UNKNOWN -> R.string.error_unknown;
+        };
     }
 }
