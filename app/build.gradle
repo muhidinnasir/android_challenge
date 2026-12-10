@@ -13,6 +13,11 @@ android {
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+
+        // Greeter server address. 10.0.2.2 is the host machine as seen from the emulator;
+        // pass -PgreeterHost=<your computer's LAN IP> to run on a physical device.
+        buildConfigField "String", "GREETER_HOST", "\"${project.findProperty('greeterHost') ?: '10.0.2.2'}\""
+        buildConfigField "int", "GREETER_PORT", "50051"
     }
 
     buildFeatures {
@@ -63,6 +68,9 @@ dependencies {
     compileOnly 'org.apache.tomcat:annotations-api:6.0.53' // @Generated for generated gRPC code
 
     testImplementation "junit:junit:4.13.2"
+    testImplementation "io.grpc:grpc-inprocess:1.82.2"
+    testImplementation "io.grpc:grpc-testing:1.82.2"
+    testImplementation "androidx.arch.core:core-testing:2.2.0"
     androidTestImplementation "androidx.test:core:1.7.0"
     androidTestImplementation "androidx.test.ext:junit:1.3.0"
     androidTestImplementation "androidx.test:runner:1.7.0"
